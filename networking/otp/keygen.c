@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
         }
         // printf("%d\n", random);
         key_letters[i] = 'A' + random;
-        fprintf(stdout, "%c ",key_letters[i]);
+        fprintf(stdout, "%c",key_letters[i]);
     }
     key_letters[num_keys] = '\n';
     fprintf(stdout, "%c", key_letters[num_keys]);

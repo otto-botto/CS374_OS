@@ -9,6 +9,7 @@
 #include <unistd.h> //read(), write(), close() fd's
 #include <arpa/inet.h> //inet_ntoa
 
+
 #define CONN_QUEUE 5
 #define MAX_LENGTH 100000 // biggest file has 69K characters
 
@@ -19,6 +20,7 @@ int sendLength(int socketFD, uint32_t len);
 int receiveNBytes(int socketFD, char *buffer, uint32_t lengthBytes);
 int receiveLength(int socketFD, uint32_t *lenInHostOrder);
 void handleClient(int connectionSocket);
+int encrypt(char *plaintext, char *key, char *ciphertext, uint32_t length);
 
 
 
@@ -107,8 +109,47 @@ void cleanUpChild(char *buffer, int connectionSocket) {
     close(connectionSocket);
 }
 
+/* helper encrypt plaintext: given buffers for plaintext, key and ciphertext
+ * and the length of the message, encrypts plaintext into ciphertext
+ * 0 == success, -1 == failure
+ */
+int encrypt(char *plaintext, char *key, char *ciphertext, uint32_t length) {
+    if (length == 0) {
+        return -1;
+    }
+    for (uint32_t i = 0; i < length; i++) {
+        int p;
+        int k;
 
-/* helper handle the client: check the word "encrypt\0, receive the length, receive the plaintext and key
+        if (plaintext[i] == ' ') {
+            p = 26;
+        }else if (plaintext[i] < 'A' || plaintext[i] > 'Z') {
+            fprintf(stderr, "Invalid character in plaintext.\n");
+            return -1;
+        }else {
+            p = plaintext[i] - 'A';
+        }
+
+        if (key[i] == ' ') {
+            k = 26;
+        }else if (key[i] < 'A' || key[i]  > 'Z') {
+            fprintf(stderr, "Invalid character in key.\n");
+            return -1;
+        }else {
+            k = key[i] - 'A';
+        }
+        int symbol = (p + k) % 27;
+        if (symbol == 26) {
+            ciphertext[i] = ' ';
+        }else {
+            ciphertext[i] = symbol + 'A';
+        }
+    }
+    return 0;
+}
+
+
+/* helper handle the client: check the word "encrypt\0", receive the length, receive the plaintext and key
  * check that plaintext length and key length are equal and equal to the length, return accept or reject,
  * encrypt the plaintext with the key, send ciphertext, and free buffers and close sockets
  */
@@ -176,7 +217,15 @@ void handleClient(int connectionSocket) {
 
     // send cipher
     //TODO encode
-    memcpy(ciphertext, plaintext, msgLength); // no '\0' so cannot use strcpy
+    // memcpy(ciphertext, plaintext, msgLength);
+    int encResult = encrypt(plaintext, key, ciphertext, msgLength);
+    if (encResult == -1) {
+        fprintf(stderr,"error encrypting\n");
+        free(plaintext);
+        free(key);
+        free(ciphertext);
+        exit(EXIT_FAILURE);
+    }
     int cipherBytesSent = sendNBytes(connectionSocket, ciphertext, msgLength);
     if (cipherBytesSent == -1) {
         fprintf(stderr, "send error ciphertext\n");
@@ -292,3 +341,5 @@ int main(int argc, char **argv) {
 
     }
 }
+
+
