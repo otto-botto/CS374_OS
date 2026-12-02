@@ -7,4 +7,5 @@ add_executable(otp keygen.c
         enc_server.c
         enc_client.c
         dec_server.c
-        dec_client.c)
+        dec_client.c
+        scratch_file.c)

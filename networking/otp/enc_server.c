@@ -200,7 +200,7 @@ void handleClient(int connectionSocket) {
         exit(EXIT_FAILURE);
     }
 
-    // receive each plaintext and key
+    // receive each, plaintext and key
     int plainBytesRcvd = receiveNBytes(connectionSocket, plaintext, msgLength);
     if (plainBytesRcvd  == -1) {
         fprintf(stderr, "receive error plaintext\n");
@@ -216,8 +216,6 @@ void handleClient(int connectionSocket) {
     }
 
     // send cipher
-    //TODO encode
-    // memcpy(ciphertext, plaintext, msgLength);
     int encResult = encrypt(plaintext, key, ciphertext, msgLength);
     if (encResult == -1) {
         fprintf(stderr,"error encrypting\n");
@@ -251,13 +249,10 @@ struct sockaddr_in setupAddressStruct(int portNumber) {
     struct sockaddr_in server_address = {
         .sin_family = AF_INET, // socket family is IPv4
         .sin_port = htons(portNumber), // port, host -> network, short
-        .sin_addr.s_addr = htonl(INADDR_ANY), //ip address, host -> network, long
+        .sin_addr.s_addr = htonl(INADDR_ANY), //ip address, host -> network, long, accept any
     };
     return server_address;
 }
-
-
-
 
 int main(int argc, char **argv) {
     int connectionSocket;

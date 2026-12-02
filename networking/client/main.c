@@ -20,6 +20,8 @@ void error(const char *msg) {
 /* set up the client's address struct */
 struct sockaddr_in setupAddressStruct(int portNumber, char *hostName) {
     // get the DNS entry for this host name
+    // DNS domain name system, translates www.google.com into an IP address
+    // here, we have to get the IP address of the server (in OTP, localhost)
     struct hostent *hostInfo = gethostbyname(hostName);
     if (hostInfo == NULL || hostInfo->h_addrtype != AF_INET) {
         fprintf(stderr, "CLIENT: ERROR, no such host\n");
